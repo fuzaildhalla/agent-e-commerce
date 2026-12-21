@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import pickle
 from typing import Any
@@ -47,13 +48,31 @@ def auto_parts() -> Any:
     return response.json()
 
 
-llm = ChatGoogleGenerativeAI(model=CONFIG["model"])
+_agent: Any | None = None
 
-agent = create_agent(
-    model=llm,
-    tools=[products, auto_parts],
-    system_prompt=CONFIG["system_prompt"],
-)
+
+def has_api_key() -> bool:
+    key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    return bool(key and key.strip())
+
+
+def get_agent() -> Any:
+    """Lazily create and cache the LangChain agent so startup/health checks don't crash."""
+    global _agent
+    if _agent is None:
+        if not has_api_key():
+            raise RuntimeError(
+                "Missing GEMINI_API_KEY environment variable. "
+                "Set GEMINI_API_KEY in Render Dashboard -> Environment (or local .env)."
+            )
+        llm = ChatGoogleGenerativeAI(model=CONFIG["model"])
+        _agent = create_agent(
+            model=llm,
+            tools=[products, auto_parts],
+            system_prompt=CONFIG["system_prompt"],
+        )
+    return _agent
+
 
 app = FastAPI(
     title="E-Commerce Agent API",
@@ -95,11 +114,12 @@ def extract_text(content: Any) -> str:
 
 
 @app.get("/")
-def root() -> dict[str, str]:
+def root() -> dict[str, Any]:
     return {
         "message": "E-Commerce Agent API is running",
         "model": CONFIG["model"],
         "config_source": CONFIG_PATH.name,
+        "api_key_configured": has_api_key(),
         "docs": "/docs",
         "health": "/health",
         "ask": "POST /ask",
@@ -114,6 +134,7 @@ def health() -> dict[str, str]:
 @app.post("/ask", response_model=AnswerResponse)
 def ask(payload: QuestionRequest) -> AnswerResponse:
     try:
+        agent = get_agent()
         result = agent.invoke({"messages": [("user", payload.question)]})
         last_message = result["messages"][-1]
         answer = extract_text(last_message.content)

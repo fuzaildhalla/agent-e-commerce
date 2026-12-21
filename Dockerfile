@@ -12,6 +12,6 @@ RUN pip install --no-cache-dir --upgrade pip && \
 COPY save_pickle.py app.py ./
 RUN python save_pickle.py
 
-EXPOSE 8000
+EXPOSE 10000
 
-CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "exec uvicorn app:app --host 0.0.0.0 --port ${PORT:-8000}"]
