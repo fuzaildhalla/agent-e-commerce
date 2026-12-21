@@ -1,0 +1,7 @@
+python-dotenv==1.2.4
+langchain==1.7.1
+langchain-core==1.9.6
+langchain-google-genai==4.6.0
+requests==2.34.2
+fastapi==0.168.3
+uvicorn==0.58.0

@@ -1,0 +1,8 @@
+.env
+new_agent/
+.git/
+__pycache__/
+*.py[cod]
+*.ipynb
+.ipynb_checkpoints/
+.vscode/
