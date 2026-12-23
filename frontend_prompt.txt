@@ -37,7 +37,7 @@ Act as a Senior Frontend Engineer and UI/UX Designer. Build a production-ready, 
 
 # Backend Integration (Render)
 Create a centralized `src/services/api.js` file using environment variables (`VITE_API_BASE_URL`) so no URLs are hardcoded in components:
-- **Base URL:** `https://ecommerce-agent-api.onrender.com`
+- **Base URL:** `https://agent-e-commerce.onrender.com`
 - **Fetch Products:** `GET /products` (and `GET /auto-parts` for automotive items)
   - Expected response fields: `id, name, brand, category, price, description, in_stock, stock_count, rating, image` (auto parts also include `vehicle_type, compatible_models`)
 - **AI Agent Q&A:** `POST /ask`
