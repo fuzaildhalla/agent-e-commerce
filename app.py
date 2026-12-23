@@ -80,9 +80,16 @@ app = FastAPI(
     version="1.0.0",
 )
 
+_allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "*").strip()
+ALLOWED_ORIGINS = (
+    ["*"]
+    if _allowed_origins_env == "*"
+    else [origin.strip() for origin in _allowed_origins_env.split(",") if origin.strip()]
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -122,6 +129,8 @@ def root() -> dict[str, Any]:
         "api_key_configured": has_api_key(),
         "docs": "/docs",
         "health": "/health",
+        "products": "GET /products",
+        "auto_parts": "GET /auto-parts",
         "ask": "POST /ask",
     }
 
@@ -129,6 +138,26 @@ def root() -> dict[str, Any]:
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/products")
+def list_products() -> Any:
+    try:
+        response = requests.get(PRODUCTS_API, timeout=REQUEST_TIMEOUT)
+        response.raise_for_status()
+        return response.json()
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Failed to fetch products: {exc}") from exc
+
+
+@app.get("/auto-parts")
+def list_auto_parts() -> Any:
+    try:
+        response = requests.get(AUTO_PARTS_API, timeout=REQUEST_TIMEOUT)
+        response.raise_for_status()
+        return response.json()
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Failed to fetch auto parts: {exc}") from exc
 
 
 @app.post("/ask", response_model=AnswerResponse)

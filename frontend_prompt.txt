@@ -1,0 +1,59 @@
+# Role & Objective
+Act as a Senior Frontend Engineer and UI/UX Designer. Build a production-ready, minimal, Apple-inspired e-commerce web application in React.js that connects to my existing live backend on Render and features an always-accessible AI Q&A Agent.
+
+# Tech Stack
+- **Framework:** React.js (Vite)
+- **Styling:** Tailwind CSS
+- **Animations:** Framer Motion (for Apple-style scroll animations and micro-interactions)
+- **Icons:** Lucide React
+- **HTTP Client:** Axios with a centralized API service layer
+
+# Design Aesthetic (Minimal Apple-Like)
+- **Color Palette:** Crisp light theme with pure white (`#FFFFFF`), soft light gray surfaces (`#F5F5F7`), deep charcoal primary text (`#1D1D1F`), muted secondary text (`#6E6E73`), hairline borders (`#D2D2D7`), and a refined accent blue (`#0071E3`) for primary CTAs.
+- **Typography:** Clean sans-serif stack (`-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif`). Use large, bold, tightly tracked headings (`tracking-tight`) paired with generous whitespace.
+- **Surfaces:** Subtle glassmorphism (`backdrop-blur-md bg-white/75`) for the sticky navbar, modals, and the AI chat window. Rounded corners (`rounded-2xl` / `rounded-3xl`) and ultra-subtle shadows.
+
+# Core Pages & Features
+
+## 1. Sticky Glassmorphic Navbar
+- Minimal top navigation bar with brand name (`AURA`), smooth-scroll links (`Featured`, `Products`, `Categories`), a clean search bar, and a subtle cart/bag icon.
+
+## 2. Landing Page with Apple-Style Scroll Animations
+- **Hero Section:** Full-viewport opening with a bold headline, concise subtitle, primary CTA button ("Explore Collection"), and a featured product showcase that smoothly scales and fades as the user scrolls down (`useScroll` + `useTransform` in Framer Motion).
+- **Scroll-Triggered Product Storytelling:** Create 2–3 alternating showcase sections where flagship products glide into view with smooth parallax motion, subtle opacity transitions, and sticky text-to-image reveals (`whileInView` with `viewport={{ once: true, amount: 0.3 }}`).
+- **Dynamic Product Catalog:**
+  - Fetch live products from my Render backend (`GET /products` and `GET /auto-parts`).
+  - Include minimal pill-shaped category filter tabs generated dynamically from the product data.
+  - Display products in a clean, airy 3-column responsive grid with subtle hover zoom on product images, product name, category, and price formatted in `₹`.
+  - Clicking a product opens a sleek, Apple-style Product Detail Modal showing full description, specs, and an "Ask AI about this product" button that opens the AI Agent pre-filled with that product's name.
+
+## 3. Always-Visible AI Q&A Agent Widget
+- **Floating Action Button (FAB):** Keep a clearly visible, fixed bottom-right floating button at all times across the entire site (`z-50`). Give it a sleek pill or circular design with a minimal AI sparkle/chat icon, a subtle pulsing indicator ring, and a clean label ("Ask AI") so users immediately notice and can click it.
+- **Interactive Q&A Chat Panel:**
+  - Clicking the button smoothly animates open a glassmorphic chat drawer/card (floating card on desktop, responsive bottom sheet on mobile) with a close/minimize button.
+  - Display a welcoming intro message and 3 clickable starter question chips ("What are your best products?", "Cheapest item in auto parts", "Recommend something under ₹2000").
+  - Connect user messages to my live Render AI agent endpoint (`POST /ask`).
+  - Include smooth auto-scroll to the latest message, an animated typing indicator while awaiting the AI response, clean formatting for the agent's replies, and persistent chat history in component state during the session.
+
+# Backend Integration (Render)
+Create a centralized `src/services/api.js` file using environment variables (`VITE_API_BASE_URL`) so no URLs are hardcoded in components:
+- **Base URL:** `https://ecommerce-agent-api.onrender.com`
+- **Fetch Products:** `GET /products` (and `GET /auto-parts` for automotive items)
+  - Expected response fields: `id, name, brand, category, price, description, in_stock, stock_count, rating, image` (auto parts also include `vehicle_type, compatible_models`)
+- **AI Agent Q&A:** `POST /ask`
+  - Request JSON body: `{ "question": "user question here" }`
+  - Response JSON key: `response.data.answer`
+- **CORS:** Backend allows requests from `http://localhost:5173`, `http://127.0.0.1:5173`, and any deployed frontend domain via `CORSMiddleware` (configurable via optional `ALLOWED_ORIGINS` env var, defaulting to `*`).
+- **UX & Cold-Start Handling:** Include skeleton loaders while products load, and handle Render's cold-start delay gracefully with a friendly status message (e.g., "Waking up the AI assistant, this may take a few seconds...") and clean error fallback states.
+
+# Code Quality & Structure
+Organize the project cleanly:
+- `src/components/Navbar.jsx`
+- `src/components/HeroSection.jsx`
+- `src/components/ScrollShowcase.jsx`
+- `src/components/ProductGrid.jsx`
+- `src/components/ProductModal.jsx`
+- `src/components/AIAgentWidget.jsx`
+- `src/services/api.js`
+
+Provide complete, runnable code with zero placeholder `// TODO` comments, full mobile responsiveness, and clear instructions to install dependencies and set up `.env`.

@@ -1,5 +1,6 @@
 .env
 new_agent/
+frontend/
 .git/
 __pycache__/
 *.py[cod]
